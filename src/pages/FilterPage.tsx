@@ -403,10 +403,10 @@ const Sidebar: React.FC<SidebarProps> = ({
         <button
           onClick={onReset}
           disabled={isResetDisabled}
-          className={`w-full py-3 border-2 font-bold rounded-xl flex items-center justify-center gap-2 transition-colors ${
+          className={`w-full text-sm py-3 border-2 font-bold rounded-xl flex items-center justify-center gap-2 transition-colors ${
             isResetDisabled
               ? "border-slate-200 text-slate-300 bg-slate-100 cursor-not-allowed"
-              : "border-blue-600 text-blue-600 hover:bg-blue-50 cursor-pointer"
+              : "border-blue-600 text-slate-500 hover:bg-blue-50 cursor-pointer"
           }`}
         >
           <ResetIcon />
