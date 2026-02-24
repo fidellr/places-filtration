@@ -19,6 +19,8 @@ function useRegionFilter(data: RegionData) {
   const regencyId = searchParams.get("regency");
   const districtId = searchParams.get("district");
 
+  const isResetDisabled = !provinceId && !regencyId && !districtId;
+
   const availableRegencies = useMemo(
     () => data.regencies.filter((r) => r.province_id.toString() === provinceId),
     [data.regencies, provinceId],
@@ -67,6 +69,7 @@ function useRegionFilter(data: RegionData) {
     ids: { provinceId, regencyId, districtId },
     selected: { selectedProvince, selectedRegency, selectedDistrict },
     lists: { availableRegencies, availableDistricts },
+    isResetDisabled,
     handleFilterChange,
     handleReset,
   };
@@ -186,14 +189,14 @@ const SelectField: React.FC<SelectFieldProps> = ({
     <div>
       <label
         htmlFor={selectId}
-        className="block text-xs font-bold text-slate-500 mb-2 uppercase"
+        className="block text-xs font-bold text-slate-500 mb-2 uppercase cursor-pointer"
       >
         {label}
       </label>
       <div className="relative">
         <select
           id={selectId}
-          className="w-full cursor-pointer pl-10 pr-4 py-3 border border-slate-300 rounded-xl appearance-none bg-white text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+          className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl appearance-none bg-white text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors cursor-pointer"
           {...props}
         >
           <option value="" disabled>
@@ -335,6 +338,7 @@ interface SidebarProps {
     regencyId: string | null;
     districtId: string | null;
   };
+  isResetDisabled: boolean;
   onFilterChange: (
     level: "province" | "regency" | "district",
     value: string,
@@ -347,6 +351,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   availableRegencies,
   availableDistricts,
   ids,
+  isResetDisabled,
   onFilterChange,
   onReset,
 }) => (
@@ -397,7 +402,12 @@ const Sidebar: React.FC<SidebarProps> = ({
       <div className="mt-auto">
         <button
           onClick={onReset}
-          className="w-full cursor-pointer text-sm py-3 border-2 border-blue-600 text-slate-600 font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors"
+          disabled={isResetDisabled}
+          className={`w-full py-3 border-2 font-bold rounded-xl flex items-center justify-center gap-2 transition-colors ${
+            isResetDisabled
+              ? "border-slate-200 text-slate-300 bg-slate-100 cursor-not-allowed"
+              : "border-blue-600 text-blue-600 hover:bg-blue-50 cursor-pointer"
+          }`}
         >
           <ResetIcon />
           RESET
@@ -409,8 +419,14 @@ const Sidebar: React.FC<SidebarProps> = ({
 
 export default function FilterPage() {
   const data = useLoaderData() as RegionData;
-  const { ids, selected, lists, handleFilterChange, handleReset } =
-    useRegionFilter(data);
+  const {
+    ids,
+    selected,
+    lists,
+    isResetDisabled,
+    handleFilterChange,
+    handleReset,
+  } = useRegionFilter(data);
 
   return (
     <div className="flex h-screen w-full bg-white font-sans text-slate-800">
@@ -419,6 +435,7 @@ export default function FilterPage() {
         availableRegencies={lists.availableRegencies}
         availableDistricts={lists.availableDistricts}
         ids={ids}
+        isResetDisabled={isResetDisabled}
         onFilterChange={handleFilterChange}
         onReset={handleReset}
       />
